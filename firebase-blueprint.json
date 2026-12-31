@@ -1,0 +1,245 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public chat user profile metadata without PII like email.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "displayName": { "type": "string", "description": "User display name in Bengali or English." },
+        "photoUrl": { "type": "string", "description": "Optional profile avatar URL or data URI." },
+        "bio": { "type": "string", "description": "User about/bio text." },
+        "role": { "type": "string", "enum": ["user", "admin", "owner"], "description": "RBAC role controlled externally by Admin Panel." },
+        "badge": { "type": "string", "enum": ["none", "blue", "yellow", "red", "admin", "owner"], "description": "Verified badge tier." },
+        "subscriptionExpiry": { "type": "string", "format": "date-time", "description": "Optional paid badge expiry timestamp." },
+        "isBanned": { "type": "boolean", "description": "Lock account if true." },
+        "privacyLastSeen": { "type": "boolean", "description": "Show last seen timestamp." },
+        "privacyOnline": { "type": "boolean", "description": "Show online indicator." },
+        "privacyPhoto": { "type": "boolean", "description": "Show profile photo." },
+        "privacyReadReceipts": { "type": "boolean", "description": "Send blue read receipt ticks." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["uid", "displayName", "role", "badge", "isBanned", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Owner-only PII and private account security settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "blockedUsers": { "type": "array", "description": "Bounded list of blocked UIDs." },
+        "twoStepEnabled": { "type": "boolean" },
+        "twoStepPinHash": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Live application configuration managed by external Admin Panel.",
+      "type": "object",
+      "properties": {
+        "appName": { "type": "string" },
+        "maintenance": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" },
+        "bkashNumber": { "type": "string" },
+        "nagadNumber": { "type": "string" },
+        "supportNote": { "type": "string" },
+        "features": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appName", "maintenance"]
+    },
+    "SubscriptionPlan": {
+      "title": "SubscriptionPlan",
+      "description": "Verified badge subscription pricing plans synced from Firestore.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "badge": { "type": "string", "enum": ["blue", "yellow", "red"] },
+        "price7": { "type": "number" },
+        "price15": { "type": "number" },
+        "price30": { "type": "number" },
+        "price90": { "type": "number" },
+        "perks": { "type": "array" },
+        "storageLabel": { "type": "string" },
+        "pinnedChatsLimit": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" }
+      },
+      "required": ["name", "badge", "price7", "price15", "price30", "price90", "active"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "User-submitted bKash/Nagad TrxID subscription verification request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "planId": { "type": "string" },
+        "planBadge": { "type": "string", "enum": ["blue", "yellow", "red"] },
+        "durationDays": { "type": "integer", "enum": [7, 15, 30, 90] },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["bkash", "nagad"] },
+        "trxId": { "type": "string" },
+        "senderNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "planId", "planBadge", "durationDays", "amount", "method", "trxId", "status", "createdAt", "updatedAt"]
+    },
+    "OfficialWorldPost": {
+      "title": "OfficialWorldPost",
+      "description": "Official Owner/Admin World Feed post synced via Firestore.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string", "enum": ["owner", "admin"] },
+        "authorBadge": { "type": "string" },
+        "authorPhoto": { "type": "string" },
+        "content": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "likedBy": { "type": "array" },
+        "likesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "authorBadge", "content", "createdAt", "updatedAt"]
+    },
+    "OfficialPostComment": {
+      "title": "OfficialPostComment",
+      "description": "User comment on an official World Feed post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorBadge": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorBadge", "text", "createdAt"]
+    },
+    "TempQueuePacket": {
+      "title": "TempQueuePacket",
+      "description": "Ephemeral relay packet deleted by recipient after local Room persistence.",
+      "type": "object",
+      "properties": {
+        "packetType": { "type": "string", "enum": ["message", "receipt", "typing", "edit", "delete", "reaction"] },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "messageId": { "type": "string" },
+        "conversationId": { "type": "string" },
+        "text": { "type": "string" },
+        "mediaType": { "type": "string", "enum": ["none", "image", "voice"] },
+        "mediaBase64": { "type": "string" },
+        "mediaDurationSec": { "type": "integer" },
+        "replyToId": { "type": "string" },
+        "replyToText": { "type": "string" },
+        "reaction": { "type": "string" },
+        "receiptStatus": { "type": "string", "enum": ["delivered", "seen"] },
+        "typing": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["packetType", "senderId", "receiverId", "messageId", "conversationId", "createdAt"]
+    },
+    "CallSignal": {
+      "title": "CallSignal",
+      "description": "1-on-1 WebRTC signaling document enforcing staff call restriction.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string" },
+        "callerName": { "type": "string" },
+        "callerBadge": { "type": "string" },
+        "callerRole": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "receiverName": { "type": "string" },
+        "receiverBadge": { "type": "string" },
+        "receiverRole": { "type": "string" },
+        "callType": { "type": "string", "enum": ["audio", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "answered", "rejected", "ended", "missed"] },
+        "sdpOffer": { "type": "string" },
+        "sdpAnswer": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callerId", "callerName", "callerBadge", "callerRole", "receiverId", "receiverName", "receiverBadge", "receiverRole", "callType", "status", "createdAt", "updatedAt"]
+    },
+    "IceCandidate": {
+      "title": "IceCandidate",
+      "description": "WebRTC ICE candidate exchanged for a call session.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "sdpMid": { "type": "string" },
+        "sdpMLineIndex": { "type": "integer" },
+        "candidate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "sdpMid", "sdpMLineIndex", "candidate", "createdAt"]
+    },
+    "Presence": {
+      "title": "Presence",
+      "description": "Realtime online presence and typing state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "typingTo": { "type": "string" }
+      },
+      "required": ["userId", "online", "lastSeen"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public chat user profiles synced with external Admin Panel."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-isolated PII, blocked users, and security settings."
+    },
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "Global live app_config document managed externally."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPlan" },
+      "description": "Verified badge subscription plans."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Subscription TrxID payment requests."
+    },
+    "/world_official_posts/{postId}": {
+      "schema": { "$ref": "#/entities/OfficialWorldPost" },
+      "description": "Official Owner/Admin World Feed posts."
+    },
+    "/world_official_posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/OfficialPostComment" },
+      "description": "Comments on official World Feed posts."
+    },
+    "/temp_queue/{packetId}": {
+      "schema": { "$ref": "#/entities/TempQueuePacket" },
+      "description": "Ephemeral relay queue for local-first messages and receipts."
+    },
+    "/call_signals/{callId}": {
+      "schema": { "$ref": "#/entities/CallSignal" },
+      "description": "1-on-1 WebRTC signaling sessions with staff call protection."
+    },
+    "/call_signals/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidate" },
+      "description": "Trickled ICE candidates for an active call."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/Presence" },
+      "description": "Live user online status and typing indicator."
+    }
+  }
+}

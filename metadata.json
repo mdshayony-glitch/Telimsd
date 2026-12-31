@@ -1,0 +1,6 @@
+{
+  "name": "Teli MS",
+  "description": "লোকাল-ফার্স্ট বাংলা চ্যাট, ভয়েস ও ভিডিও কল, ২৪ ঘণ্টার স্ট্যাটাস এবং ওয়ার্ল্ড ফিড অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
